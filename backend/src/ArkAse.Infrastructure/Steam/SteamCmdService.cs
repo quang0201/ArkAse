@@ -85,19 +85,21 @@ public class SteamCmdService : ISteamCmdService
     {
         _ = Task.Run(async () =>
         {
-            while (!proc.StandardOutput.EndOfStream && !ct.IsCancellationRequested)
+            while (!ct.IsCancellationRequested)
             {
                 var line = await proc.StandardOutput.ReadLineAsync(ct);
-                if (line != null) onLog(line);
+                if (line == null) break;
+                onLog(line);
             }
         }, ct);
 
         _ = Task.Run(async () =>
         {
-            while (!proc.StandardError.EndOfStream && !ct.IsCancellationRequested)
+            while (!ct.IsCancellationRequested)
             {
                 var line = await proc.StandardError.ReadLineAsync(ct);
-                if (line != null) onLog(line);
+                if (line == null) break;
+                onLog(line);
             }
         }, ct);
     }
