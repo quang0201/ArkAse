@@ -1,0 +1,42 @@
+services:
+  postgres-dev:
+    image: postgres:16-alpine
+    ports:
+      - "15432:5432"
+    environment:
+      - POSTGRES_DB=arkase
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+
+  api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18088:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres-dev;Port=5432;Database=arkase;Username=postgres;Password=postgres
+      - Jwt__Key=ArkAse-Dev-Secret-Key-Min-32-Characters!!
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      postgres-dev:
+        condition: service_healthy
+    volumes:
+      - steam_data_dev:/data/steam
+      - ark_data_dev:/data/arkserver
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  pgdata_dev:
+  steam_data_dev:
+  ark_data_dev:
