@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ArkAse.Api/ArkAse.Api.csproj" />
+    <Project Path="src/ArkAse.Application/ArkAse.Application.csproj" />
+    <Project Path="src/ArkAse.Domain/ArkAse.Domain.csproj" />
+    <Project Path="src/ArkAse.Infrastructure/ArkAse.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArkAse.UnitTests/ArkAse.UnitTests.csproj" />
+  </Folder>
+</Solution>
