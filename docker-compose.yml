@@ -1,0 +1,51 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+
+  api:
+    build: ./backend
+    ports:
+      - "8088:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=arkase;Username=postgres;Password=postgres
+      - Jwt__Key=ArkAse-Production-Secret-Key-Must-Be-32-Characters
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - steam_data:/data/steam
+      - ark_data:/data/arkserver
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=arkase
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  pgdata:
+  steam_data:
+  ark_data:
