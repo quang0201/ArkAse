@@ -9,3 +9,4 @@ obj/
 .env.dev
 bun.lock
 frontend/dist/
+.worktrees/
